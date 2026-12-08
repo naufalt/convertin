@@ -84,6 +84,10 @@ export const translations = {
     devName: 'Dikembangkan oleh Naufaal Muhammad',
     devDesc: 'Convertin 100% gratis, bebas iklan, open-source, dan offline-first. Jika aplikasi ini membantu pekerjaan Anda, traktir Matcha untuk pengembang!',
     buyMatcha: 'Traktir Matcha',
+    qualityLabel: 'Kualitas',
+    qualityLow: 'Hemat Ukuran',
+    qualityBalanced: 'Seimbang',
+    qualityHigh: 'Kualitas Penuh',
     msStoreSoonTitle: 'Segera Hadir di Microsoft Store',
     msStoreSoonDesc: 'Convertin sedang dalam proses pengajuan ke Microsoft Store agar Anda dapat mengunduh dan memperbarui secara resmi langsung dari Windows Store.',
 
@@ -215,6 +219,10 @@ export const translations = {
     devName: 'Developed by Naufaal Muhammad',
     devDesc: 'Convertin is 100% free, ad-free, open-source, and offline-first. If this tool saves your time, consider supporting the developer with a cup of Matcha!',
     buyMatcha: 'Buy Me a Matcha',
+    qualityLabel: 'Quality',
+    qualityLow: 'Low Size',
+    qualityBalanced: 'Balanced',
+    qualityHigh: 'Full Quality',
     msStoreSoonTitle: 'Coming Soon to Microsoft Store',
     msStoreSoonDesc: 'Convertin is currently undergoing submission to the Microsoft Store so you can install and update officially straight from Windows Store.',
 

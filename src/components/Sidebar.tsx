@@ -162,32 +162,6 @@ export const Sidebar: React.FC = () => {
           )}
         </button>
 
-        {/* Console Logs Toggle */}
-        <button
-          onClick={toggleShowLogs}
-          className={`w-full flex items-center ${
-            sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-3'
-          } py-2 rounded-xl text-xs font-medium transition-colors ${
-            showLogs
-              ? 'dark:bg-slate-800 bg-[#F8FAFC] dark:text-white text-slate-900 shadow-sm'
-              : 'dark:text-slate-400 text-slate-600 hover:dark:bg-slate-800/40 hover:bg-slate-300/50'
-          }`}
-          title={t.engineConsole}
-        >
-          <div className="flex items-center gap-2.5 relative">
-            <Terminal className="w-4 h-4 dark:text-slate-500 text-slate-500 flex-shrink-0" />
-            {!sidebarCollapsed && <span>{t.engineConsole}</span>}
-            {sidebarCollapsed && logsCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-slate-500" />
-            )}
-          </div>
-          {!sidebarCollapsed && logsCount > 0 && (
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded dark:bg-slate-800 bg-slate-300/80 dark:text-slate-400 text-slate-700">
-              {logsCount}
-            </span>
-          )}
-        </button>
-
         {/* Theme Switcher Row */}
         <button
           onClick={toggleTheme}

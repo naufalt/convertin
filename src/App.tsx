@@ -57,8 +57,10 @@ export const App: React.FC = () => {
     window.electronAPI?.notifyThemeChanged(theme);
   }, [theme]);
 
-  // Periodic Telemetry Fetcher
+  // Periodic Telemetry Fetcher (only active when viewing System tab)
   useEffect(() => {
+    if (activeTab !== 'system') return;
+
     const fetchTelemetry = async () => {
       if (window.electronAPI?.getTelemetryStats) {
         try {
@@ -71,7 +73,7 @@ export const App: React.FC = () => {
     fetchTelemetry();
     const interval = setInterval(fetchTelemetry, 2000);
     return () => clearInterval(interval);
-  }, []);
+  }, [activeTab]);
 
   // Window drag & drop
   useEffect(() => {
@@ -244,6 +246,7 @@ export const App: React.FC = () => {
           targetFormat: item.targetFormat,
           mediaType: item.mediaType,
           useNvenc: system.nvencSupported && settings.useHardwareAcceleration,
+          quality: item.quality || 'balanced',
         });
 
         const durationMs = Date.now() - startTime;

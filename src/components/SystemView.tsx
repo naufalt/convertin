@@ -50,19 +50,6 @@ export const SystemView: React.FC<Props> = ({ telemetry }) => {
         </span>
       </div>
 
-      {/* Prominent Device Specification Speed Notice */}
-      <div className="p-4 rounded-2xl dark:bg-amber-500/10 bg-amber-500/10 border dark:border-amber-500/25 border-amber-500/30 flex items-start gap-3">
-        <Zap className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
-        <div className="text-xs">
-          <div className="font-semibold text-amber-600 dark:text-amber-400">
-            {t.specTipTitle}
-          </div>
-          <p className="dark:text-amber-200/90 text-amber-800/90 mt-1 leading-relaxed">
-            {t.specTipBody}
-          </p>
-        </div>
-      </div>
-
       {/* Telemetry Cards Grid */}
       <div className="grid grid-cols-3 gap-4">
         {/* CPU / GPU Load */}
@@ -147,71 +134,6 @@ export const SystemView: React.FC<Props> = ({ telemetry }) => {
 
           <div className="text-[11px] font-mono dark:text-slate-400 text-slate-500">
             {storageUsedGb} GB used of {telemetry.storageTotalGb} GB
-          </div>
-        </div>
-      </div>
-
-      {/* Supported Engines & Formats Matrix */}
-      <div className="space-y-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wider dark:text-slate-400 text-slate-500">
-          {t.modulesTitle}
-        </h3>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div className="p-4 rounded-2xl dark:bg-[#13151C] bg-[#F8FAFC] border dark:border-slate-800/80 border-slate-200/90 flex items-start gap-3 shadow-sm">
-            <div className="w-9 h-9 rounded-xl dark:bg-[#1C202B] bg-[#E8EEF5] flex items-center justify-center flex-shrink-0 text-blue-500">
-              <FileText className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-semibold dark:text-slate-200 text-slate-800">
-                {t.docEngine}
-              </div>
-              <p className="text-[11px] dark:text-slate-400 text-slate-500 mt-0.5 leading-relaxed">
-                {t.docEngineDesc}
-              </p>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl dark:bg-[#13151C] bg-[#F8FAFC] border dark:border-slate-800/80 border-slate-200/90 flex items-start gap-3 shadow-sm">
-            <div className="w-9 h-9 rounded-xl dark:bg-[#1C202B] bg-[#E8EEF5] flex items-center justify-center flex-shrink-0 text-indigo-500">
-              <Video className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-semibold dark:text-slate-200 text-slate-800">
-                {t.videoEngine}
-              </div>
-              <p className="text-[11px] dark:text-slate-400 text-slate-500 mt-0.5 leading-relaxed">
-                {t.videoEngineDesc}
-              </p>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl dark:bg-[#13151C] bg-[#F8FAFC] border dark:border-slate-800/80 border-slate-200/90 flex items-start gap-3 shadow-sm">
-            <div className="w-9 h-9 rounded-xl dark:bg-[#1C202B] bg-[#E8EEF5] flex items-center justify-center flex-shrink-0 text-emerald-500">
-              <ImageIcon className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-semibold dark:text-slate-200 text-slate-800">
-                {t.imageEngine}
-              </div>
-              <p className="text-[11px] dark:text-slate-400 text-slate-500 mt-0.5 leading-relaxed">
-                {t.imageEngineDesc}
-              </p>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl dark:bg-[#13151C] bg-[#F8FAFC] border dark:border-slate-800/80 border-slate-200/90 flex items-start gap-3 shadow-sm">
-            <div className="w-9 h-9 rounded-xl dark:bg-[#1C202B] bg-[#E8EEF5] flex items-center justify-center flex-shrink-0 text-amber-500">
-              <Music className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-xs font-semibold dark:text-slate-200 text-slate-800">
-                {t.audioEngine}
-              </div>
-              <p className="text-[11px] dark:text-slate-400 text-slate-500 mt-0.5 leading-relaxed">
-                {t.audioEngineDesc}
-              </p>
-            </div>
           </div>
         </div>
       </div>

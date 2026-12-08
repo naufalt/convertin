@@ -14,8 +14,10 @@ interface AppState {
   showLogs: boolean;
   activeTab: 'convert' | 'history' | 'tutorial' | 'system' | 'settings';
   sidebarCollapsed: boolean;
+  quality: 'low' | 'balanced' | 'high';
   
   // Actions
+  setQuality: (q: 'low' | 'balanced' | 'high') => void;
   toggleSidebar: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
   toggleTheme: () => void;
@@ -30,6 +32,7 @@ interface AppState {
   removeQueueItem: (id: string) => void;
   clearQueue: () => void;
   updateTargetFormat: (id: string, format: string) => void;
+  updateItemQuality: (id: string, quality: 'low' | 'balanced' | 'high') => void;
   setGlobalTargetFormat: (format: string) => void;
   updateProgress: (id: string, progress: number, eta?: string, speed?: string) => void;
   updateStatus: (
@@ -60,6 +63,12 @@ export const useAppStore = create<AppState>((set, get) => ({
   showLogs: false,
   activeTab: 'convert',
   sidebarCollapsed: false,
+  quality: (localStorage.getItem('convertin_quality') as 'low' | 'balanced' | 'high') || 'balanced',
+
+  setQuality: (q) => {
+    localStorage.setItem('convertin_quality', q);
+    set({ quality: q });
+  },
 
   toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
   setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
@@ -164,6 +173,14 @@ export const useAppStore = create<AppState>((set, get) => ({
     set((state) => ({
       queue: state.queue.map((item) =>
         item.id === id ? { ...item, targetFormat: format } : item
+      ),
+    }));
+  },
+
+  updateItemQuality: (id, quality) => {
+    set((state) => ({
+      queue: state.queue.map((item) =>
+        item.id === id ? { ...item, quality } : item
       ),
     }));
   },

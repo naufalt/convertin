@@ -23,6 +23,8 @@ interface Props {
 export const QueueRow: React.FC<Props> = ({ item }) => {
   const removeQueueItem = useAppStore((state) => state.removeQueueItem);
   const updateTargetFormat = useAppStore((state) => state.updateTargetFormat);
+  const updateItemQuality = useAppStore((state) => state.updateItemQuality);
+  const t = useAppStore((state) => state.t());
 
   const availableOutputs = getSupportedOutputs(item.extension);
 
@@ -184,6 +186,26 @@ export const QueueRow: React.FC<Props> = ({ item }) => {
               </option>
             ))}
           </select>
+
+          {['video', 'audio', 'image'].includes(item.mediaType) && (
+            <select
+              value={item.quality || 'balanced'}
+              disabled={item.status === 'converting'}
+              onChange={(e) => updateItemQuality(item.id, e.target.value as 'low' | 'balanced' | 'high')}
+              title={t.qualityLabel}
+              className="dark:bg-[#1C202B] bg-[#E8EEF5] dark:text-slate-300 text-slate-700 text-xs font-medium px-2 py-1.5 rounded-lg border dark:border-slate-700 border-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
+            >
+              <option value="low" className="dark:bg-[#13151C] bg-[#F8FAFC] dark:text-slate-200 text-slate-800">
+                {t.qualityLow}
+              </option>
+              <option value="balanced" className="dark:bg-[#13151C] bg-[#F8FAFC] dark:text-slate-200 text-slate-800">
+                {t.qualityBalanced}
+              </option>
+              <option value="high" className="dark:bg-[#13151C] bg-[#F8FAFC] dark:text-slate-200 text-slate-800">
+                {t.qualityHigh}
+              </option>
+            </select>
+          )}
 
           {item.status === 'completed' && (
             <button

@@ -73,6 +73,7 @@ export interface ConvertOptions {
   targetFormat: string;
   mediaType: string;
   useNvenc: boolean;
+  quality?: 'low' | 'balanced' | 'high';
 }
 
 // Convert image directly to PDF using pdf-lib (100% offline)
@@ -294,46 +295,73 @@ export async function executeConversion(
 
     const bin = binaries.paths.ffmpeg;
     const args: string[] = ['-y'];
+    const quality = options.quality || 'balanced';
 
     if (mediaType === 'image') {
       args.push('-i', inputPath);
 
       if (targetExt === 'ico') {
         args.push('-vf', 'scale=256:256:force_original_aspect_ratio=decrease,pad=256:256:(ow-iw)/2:(oh-ih)/2:color=black@0');
-      } else if (targetExt === 'webp') {
-        args.push('-c:v', 'libwebp', '-quality', '85');
-      } else if (targetExt === 'avif') {
-        args.push('-c:v', 'libsvtav1', '-crf', '30');
-      } else if (['jpg', 'jpeg'].includes(targetExt)) {
-        args.push('-q:v', '2');
+      } else {
+        if (quality === 'low') {
+          args.push('-vf', "scale='min(1280,iw)':-2");
+        }
+        if (targetExt === 'webp') {
+          args.push('-c:v', 'libwebp', '-quality', quality === 'low' ? '55' : quality === 'high' ? '95' : '80');
+        } else if (targetExt === 'avif') {
+          args.push('-c:v', 'libsvtav1', '-crf', quality === 'low' ? '38' : quality === 'high' ? '20' : '30');
+        } else if (['jpg', 'jpeg'].includes(targetExt)) {
+          args.push('-q:v', quality === 'low' ? '8' : quality === 'high' ? '2' : '4');
+        }
       }
       args.push(finalOutputPath);
     } else if (mediaType === 'video') {
       if (targetExt === 'gif') {
+        const gifWidth = quality === 'low' ? 480 : quality === 'high' ? 1080 : 720;
         args.push(
           '-i', inputPath,
-          '-vf', 'fps=15,scale=720:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse',
+          '-vf', `fps=15,scale=${gifWidth}:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse`,
           finalOutputPath
         );
       } else if (['mp3', 'wav', 'aac', 'flac', 'ogg', 'm4a'].includes(targetExt)) {
         args.push('-i', inputPath, '-vn');
-        if (targetExt === 'mp3') args.push('-c:a', 'libmp3lame', '-q:a', '2');
-        else if (targetExt === 'aac') args.push('-c:a', 'aac', '-b:a', '256k');
-        else if (targetExt === 'wav') args.push('-c:a', 'pcm_s16le');
+        if (targetExt === 'mp3') {
+          if (quality === 'low') args.push('-c:a', 'libmp3lame', '-b:a', '96k');
+          else if (quality === 'high') args.push('-c:a', 'libmp3lame', '-b:a', '320k');
+          else args.push('-c:a', 'libmp3lame', '-q:a', '2');
+        } else if (targetExt === 'aac') {
+          args.push('-c:a', 'aac', '-b:a', quality === 'low' ? '96k' : quality === 'high' ? '320k' : '192k');
+        } else if (targetExt === 'wav') {
+          args.push('-c:a', 'pcm_s16le');
+        }
         args.push(finalOutputPath);
       } else {
+        const audioBitrate = quality === 'low' ? '96k' : quality === 'high' ? '192k' : '128k';
         if (useNvenc) {
-          args.push('-hwaccel', 'cuda', '-i', inputPath, '-c:v', 'h264_nvenc', '-preset', 'p4', '-b:v', '4M', '-c:a', 'aac', '-b:a', '192k', finalOutputPath);
+          const nvencBitrate = quality === 'low' ? '2M' : quality === 'high' ? '8M' : '4M';
+          args.push('-hwaccel', 'cuda', '-i', inputPath);
+          if (quality === 'low') args.push('-vf', "scale='min(1280,iw)':-2");
+          args.push('-c:v', 'h264_nvenc', '-preset', 'p4', '-b:v', nvencBitrate, '-c:a', 'aac', '-b:a', audioBitrate, finalOutputPath);
         } else {
-          args.push('-i', inputPath, '-c:v', 'libx264', '-preset', 'fast', '-crf', '22', '-c:a', 'aac', '-b:a', '192k', finalOutputPath);
+          const crf = quality === 'low' ? '28' : quality === 'high' ? '18' : '23';
+          args.push('-i', inputPath);
+          if (quality === 'low') args.push('-vf', "scale='min(1280,iw)':-2");
+          args.push('-c:v', 'libx264', '-preset', 'fast', '-crf', crf, '-c:a', 'aac', '-b:a', audioBitrate, finalOutputPath);
         }
       }
     } else if (mediaType === 'audio') {
       args.push('-i', inputPath);
-      if (targetExt === 'mp3') args.push('-c:a', 'libmp3lame', '-q:a', '2');
-      else if (targetExt === 'wav') args.push('-c:a', 'pcm_s16le');
-      else if (targetExt === 'flac') args.push('-c:a', 'flac');
-      else if (targetExt === 'aac') args.push('-c:a', 'aac', '-b:a', '256k');
+      if (targetExt === 'mp3') {
+        if (quality === 'low') args.push('-c:a', 'libmp3lame', '-b:a', '96k');
+        else if (quality === 'high') args.push('-c:a', 'libmp3lame', '-b:a', '320k');
+        else args.push('-c:a', 'libmp3lame', '-q:a', '2');
+      } else if (targetExt === 'wav') {
+        args.push('-c:a', 'pcm_s16le');
+      } else if (targetExt === 'flac') {
+        args.push('-c:a', 'flac');
+      } else if (targetExt === 'aac') {
+        args.push('-c:a', 'aac', '-b:a', quality === 'low' ? '96k' : quality === 'high' ? '320k' : '192k');
+      }
       args.push(finalOutputPath);
     } else {
       args.push('-i', inputPath, finalOutputPath);

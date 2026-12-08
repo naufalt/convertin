@@ -19,6 +19,7 @@ export interface QueueItem {
   mediaType: MediaType;
   metadata?: FileMetadata;
   targetFormat: string;
+  quality?: 'low' | 'balanced' | 'high';
   status: ConversionStatus;
   progress: number;
   eta?: string;

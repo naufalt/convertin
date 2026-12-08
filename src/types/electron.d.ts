@@ -15,6 +15,7 @@ export interface ElectronAPI {
     targetFormat: string;
     mediaType: string;
     useNvenc: boolean;
+    quality?: 'low' | 'balanced' | 'high';
   }) => Promise<{ success: boolean; error?: string; outputPath?: string; outputSize?: number }>;
   cancelConversion: (id: string) => Promise<boolean>;
   getPathForFile?: (file: File) => string;

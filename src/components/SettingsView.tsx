@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Heart,
   Languages,
+  X,
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 
@@ -26,6 +27,7 @@ export const SettingsView: React.FC = () => {
   const t = useAppStore((state) => state.t());
 
   const [startupEnabled, setStartupEnabled] = useState(false);
+  const [showQrisModal, setShowQrisModal] = useState(false);
 
   useEffect(() => {
     if (window.electronAPI?.getStartupEnabled) {
@@ -344,9 +346,9 @@ export const SettingsView: React.FC = () => {
               </button>
 
               <button
-                onClick={() => handleOpenExternal('https://saweria.co/naufalt')}
+                onClick={() => setShowQrisModal(true)}
                 className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all active:scale-95 flex items-center gap-1.5"
-                title="Buy Naufaal a cup of Matcha"
+                title="Buy Naufaal a cup of Matcha (QRIS)"
               >
                 <CupSoda className="w-3.5 h-3.5" />
                 <span>{t.buyMatcha}</span>
@@ -355,29 +357,50 @@ export const SettingsView: React.FC = () => {
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Coming Soon Microsoft Store Banner */}
-        <div className="p-4 rounded-2xl dark:bg-[#13151C] bg-[#F8FAFC] border dark:border-indigo-500/25 border-indigo-500/30 flex items-start gap-3 shadow-sm">
-          <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-              <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/>
-            </svg>
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold dark:text-slate-100 text-slate-800">
-                {t.msStoreSoonTitle}
-              </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full dark:bg-indigo-500/20 bg-indigo-500/10 text-indigo-500 font-semibold font-mono">
-                SOON
-              </span>
+      {/* QRIS Matcha Modal */}
+      {showQrisModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => setShowQrisModal(false)}
+        >
+          <div
+            className="relative w-full max-w-sm rounded-2xl dark:bg-[#13151C] bg-white border dark:border-slate-800 border-slate-200 p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                  <CupSoda className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold dark:text-slate-100 text-slate-800">
+                    {t.buyMatcha}
+                  </h3>
+                  <p className="text-[11px] dark:text-slate-400 text-slate-500">
+                    Scan QRIS untuk traktir Matcha
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowQrisModal(false)}
+                className="p-1.5 rounded-lg dark:hover:bg-slate-800 hover:bg-slate-100 dark:text-slate-400 text-slate-500 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <p className="text-[11px] dark:text-slate-400 text-slate-500 mt-1 leading-relaxed">
-              {t.msStoreSoonDesc}
-            </p>
+
+            <div className="rounded-xl overflow-hidden bg-white p-2 border dark:border-slate-800 border-slate-200">
+              <img
+                src="./qris-ngoods.jpg"
+                alt="QRIS Ngoods"
+                className="w-full h-auto rounded-lg object-contain"
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

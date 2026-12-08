@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
+import qrisNgoods from '../assets/qris-ngoods.jpg';
 
 export const SettingsView: React.FC = () => {
   const settings = useAppStore((state) => state.settings);

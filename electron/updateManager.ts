@@ -1,4 +1,4 @@
-import { app, ipcMain, shell } from 'electron';
+import { app, ipcMain, shell, Notification } from 'electron';
 import https from 'node:https';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -71,7 +71,40 @@ function compareVersions(v1: string, v2: string): number {
 let downloadedInstallerPath: string | null = null;
 
 export function setupUpdateManager(mainWindow: Electron.BrowserWindow | null) {
-  // Check for updates
+  const STORE_URL = 'ms-windows-store://pdp/?productid=9NTDCTBZVQ3Z';
+  let notifiedVersion: string | null = null;
+
+  const checkAndNotifyStoreUpdate = async () => {
+    try {
+      const currentVersion = app.getVersion();
+      const release = await fetchLatestRelease();
+      if (!release) return;
+
+      const latestTag = release.tag_name || release.name || '';
+      const latestVer = latestTag.replace(/^v/i, '');
+      if (compareVersions(latestTag, currentVersion) > 0 && notifiedVersion !== latestVer) {
+        notifiedVersion = latestVer;
+        if (Notification.isSupported()) {
+          const notif = new Notification({
+            title: `Update Tersedia — ConvertIn v${latestVer}`,
+            body: 'Versi terbaru sudah tersedia di Microsoft Store. Klik untuk memperbarui.',
+          });
+          notif.on('click', () => {
+            shell.openExternal(STORE_URL);
+          });
+          notif.show();
+        }
+      }
+    } catch {
+      // Ignore background update check errors
+    }
+  };
+
+  // Check 10s after startup, then every 4 hours while app is open
+  setTimeout(checkAndNotifyStoreUpdate, 10_000);
+  setInterval(checkAndNotifyStoreUpdate, 4 * 60 * 60 * 1000);
+
+  // Check for updates against GitHub Releases metadata, then refer user to Microsoft Store
   ipcMain.handle('updater:check', async (): Promise<UpdateInfo> => {
     const currentVersion = app.getVersion();
     try {
@@ -81,34 +114,21 @@ export function setupUpdateManager(mainWindow: Electron.BrowserWindow | null) {
           hasUpdate: false,
           currentVersion,
           latestVersion: currentVersion,
-          releaseName: '',
-          releaseNotes: ''
+          releaseName: 'Microsoft Store',
+          releaseNotes: 'Pembaruan ConvertIn dikelola melalui Microsoft Store.'
         };
       }
 
       const latestTag = release.tag_name || release.name || '';
       const hasUpdate = compareVersions(latestTag, currentVersion) > 0;
 
-      // Find Windows installer asset (.exe)
-      let downloadUrl: string | undefined;
-      let fileName: string | undefined;
-
-      if (Array.isArray(release.assets)) {
-        const exeAsset = release.assets.find((a: any) => a.name?.toLowerCase().endsWith('.exe'));
-        if (exeAsset) {
-          downloadUrl = exeAsset.browser_download_url;
-          fileName = exeAsset.name;
-        }
-      }
-
       return {
         hasUpdate,
         currentVersion,
         latestVersion: latestTag.replace(/^v/i, ''),
         releaseName: release.name || latestTag,
-        releaseNotes: release.body || 'No release notes provided.',
-        downloadUrl,
-        fileName,
+        releaseNotes: release.body || 'Pembaruan tersedia di Microsoft Store.',
+        downloadUrl: 'ms-windows-store://pdp/?productid=9NTDCTBZVQ3Z',
         publishedAt: release.published_at
       };
     } catch (err: any) {
@@ -117,9 +137,8 @@ export function setupUpdateManager(mainWindow: Electron.BrowserWindow | null) {
         hasUpdate: false,
         currentVersion,
         latestVersion: currentVersion,
-        releaseName: '',
-        releaseNotes: '',
-        fileName: err.message
+        releaseName: 'Microsoft Store',
+        releaseNotes: 'Pembaruan ConvertIn dikelola melalui Microsoft Store.'
       };
     }
   });
